@@ -1,6 +1,6 @@
 # 1.2 开发指南
 
-玩家请下载 [1.2 双平台安装包](https://github.com/provestx/Inscryption-PvP/releases/tag/v1.2)。开发请使用 main 分支。1.2 使用协议 13，沿用 1.1 的构建依赖。
+玩家请下载 [1.2 分平台完整补丁](https://github.com/provestx/Inscryption-PvP/releases/tag/v1.2)。开发请使用 main 分支。1.2 使用协议 13，沿用 1.1 的构建依赖。
 
 ## 从哪里改
 
@@ -11,7 +11,7 @@
 | [verify](verify/) 和 [test](test/) | 检查程序集引用、补丁位置、规则同步、发牌、彩蛋概率、房间码和联机回调。 |
 | [reference](reference/) | 由 1.1 发布版还原的 13 个插件的参考代码。排查调用关系时使用，修改这里不会影响构建。 |
 | [deps](deps/) | 必需的 MOD 和编译依赖、许可证及文件校验值。 |
-| [build.sh](build.sh) 和 [package.py](package.py) | 同一份源码分别编译两个平台，自动检查后输出一个 ZIP。 |
+| [build.sh](build.sh) 和 [full/package.py](full/package.py) | 同一份源码分别编译两个平台，自动检查后分别输出两个完整补丁。 |
 
 ## 重建发布包
 
@@ -21,10 +21,10 @@
 export MAC_MANAGED="/path/to/Inscryption.app/Contents/Resources/Data/Managed"
 export WIN_MANAGED="/path/to/Inscryption_Data/Managed"
 cd src
-bash build.sh && python3 package.py
+bash build.sh && python3 full/package.py && python3 full/test.py
 ```
 
-保留两个完整的 Managed 目录，验证器还会解析间接引用。可先运行 `bash check-deps.sh` 单独检查依赖。构建脚本校验 deps 中的 29 个输入和两个 Managed 目录中的 25 个游戏文件，分别生成两端的引用程序集、Fix11.dll 和修改后的插件，然后运行验证和测试。所有步骤成功后，仓库根目录出现 Inscryption-PvP-1.2-Windows-macOS.zip。包内包含 Windows 和 macOS 各 14 个插件、安装说明、更新长图、许可证和校验清单。
+保留两个完整的 Managed 目录，验证器还会解析间接引用。可先运行 `bash check-deps.sh` 单独检查依赖。构建脚本校验 deps 中的 29 个输入和两个 Managed 目录中的 25 个游戏文件，分别生成两端的引用程序集、Fix11.dll 和修改后的插件，然后运行验证和测试。所有步骤成功后，仓库根目录生成 Windows x64 和 macOS 各一份完整 ZIP，内含加载器、14 个插件、安装说明、玩法、许可证和校验清单。详见[完整补丁打包](full/)。旧版 package.py 只生成插件包，不用于完整补丁发布。
 
 自动检查在内存中跳过 Dual 的 Unity 静态初始化。游戏内房间操作与双人实机联调尚未验证。发布用的安装说明和更新长图取自仓库根目录。
 

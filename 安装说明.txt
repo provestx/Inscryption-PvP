@@ -2,11 +2,19 @@
 双方必须整套更新，包括 Fix11.dll。不能与 1.0 或 1.1 混联。
 
 安装与回退
-这是插件更新包，双方都需要安装 1.2。需要已配置好本平台 BepInEx 5 的游戏。
-退出游戏。先把旧插件备份到游戏目录之外，务必移出旧的 RunUiCursor.dll，同时移出 HubLabelOverlay.dll 和临时补丁 DualFix.dll（如有）。
-Windows 选 Windows/BepInEx/plugins，Mac 选 macOS/BepInEx/plugins。
-把对应目录全部 14 个 DLL 复制到游戏的 BepInEx/plugins 中，覆盖同名文件。不要混用平台目录。
-保留配置与存档。登录 Steam 并通过原来的联机启动器打开游戏。回退时移出这 14 个 DLL 后恢复备份。
+适用于 Steam 正版游戏。每人只需下载自己平台的完整补丁，已含 BepInEx 5.4.23.6 和 14 个插件。
+Windows 64 位选 Inscryption-PvP-1.2-Full-Windows-x64.zip。
+macOS 选 Inscryption-PvP-1.2-Full-macOS.zip。
+GitHub 自动生成的 Source code 压缩包仅供开发。
+
+1. 登录 Steam，正常运行一次游戏并退出。右键库里的 Inscryption → 管理 → 浏览本地文件。
+2. 若已有旧版 MOD，先在游戏目录外备份原有加载器、配置和插件，再将其移出。不要合并 BepInEx 文件夹或覆盖同名文件。
+3. 解压 ZIP，把「补丁」里面的全部内容复制到 Inscryption.exe 或 Inscryption.app 旁边。不要复制外层「补丁」文件夹，不要进入 Inscryption_Data 或应用包内部。
+4. Windows 从 Steam 正常启动。macOS 保持 Steam 已登录，每次双击游戏目录的「启动联机.command」。直接从 Steam 启动 Mac 版仍是原版。
+5. 主菜单选择「VS → 在线联机」。房主创建房间并点击右上角复制房间码，好友选择「房间码」，粘贴后点「查找」，确认房间名后加入。保留开头的 0。
+
+若没有 VS 入口，请确认游戏目录下的 BepInEx 中同时存在 core 和 plugins，检查 BepInEx/LogOutput.log 的第一条错误。
+卸载时先退出游戏，备份配置，移出这次新增的 BepInEx 文件夹。Windows 同时移出 winhttp.dll 和 doorstop_config.ini，macOS 移出启动联机.command、run_bepinex.sh 和 libdoorstop.dylib。需要回退时再恢复旧备份。保留游戏本体和存档。
 
 1.2 房间和对战
 普通模式点「房间规则」，获胜伤害可选 3、5、7、10、15、20、30、40、50。普通对战默认仍是 5。

@@ -5,3 +5,7 @@
 src/base/** -text
 src/deps/core/licenses/* -text
 安装说明.txt -text
+
+src/full/*.command text eol=lf
+src/full/BepInEx.Harmony.txt -text -whitespace
+src/full/MonoMod.txt -text
