@@ -1,0 +1,1 @@
+for f in qa/path*;do q=$(cat "$f");for d in "$q"/*;do echo "$d"; tail -3 "$d/BepInEx/LogOutput.log"; rg 'Exception|QA3|QA goal|vessel opening|TRAIL (returned|map|battle|bell)|InvalidProgram' "$d/game.log" | tail -8;done;done

@@ -1,0 +1,13 @@
+.DS_Store
+**/bin/
+**/obj/
+*.log
+*.zip
+*.tmp
+src/out/
+src/refs/
+src/*/Mono.Cecil.dll
+src/qa/*.dll
+src/qa/path*
+src/qa/results/
+node_modules/

@@ -1,0 +1,2 @@
+const {chromium}=require('playwright-core');
+(async()=>{let b=await chromium.launch({channel:'chrome',headless:true});let p=await b.newPage({viewport:{width:1080,height:900}});await p.goto('file://'+process.cwd()+'/index.html');await p.evaluate(()=>document.fonts.ready);console.log(await p.evaluate(()=>[document.body.scrollWidth,document.body.scrollHeight]));await p.screenshot({path:'../../update-1.1.png',fullPage:true});await b.close()})()

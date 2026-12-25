@@ -1,0 +1,76 @@
+using UnityEngine;
+using BepInEx;
+using InscryptionMP;
+using HarmonyLib;
+using DiskCardGame;
+using System;
+using R=InscryptionMP.RunSession;
+using T=RunTable;
+[BepInPlugin("local.trailcheck","Trail Check","1.0.0")]
+public class TrailCheck:BaseUnityPlugin{
+ bool host;
+ void Awake(){AccessTools.Method(typeof(MpMenu).Assembly.GetType("InscryptionMP.Background"),"ForceOn").Invoke(null,null);}
+ object Call(Type t,string n,params object[] a)=>AccessTools.Method(t,n).Invoke(null,a);
+ object Get(Type t,string n)=>AccessTools.Property(t,n).GetValue(null);
+ System.Collections.IEnumerator Start(){
+ host=Environment.GetEnvironmentVariable("TRAIL_SIDE")=="host";
+ yield return new WaitForSecondsRealtime(6);
+ if(!host)yield return new WaitForSecondsRealtime(6);if(host)Call(typeof(Net),"Host",35846);else Call(typeof(Net),"Join","127.0.0.1",35846);
+ while(!(bool)Get(typeof(Net),"PeerVerified"))yield return null;
+ if(Environment.GetEnvironmentVariable("QA_ACT")=="3"){
+ Lobby.ChooseAct(MatchAct.Act3);
+ yield return new WaitForSecondsRealtime(2);
+ Debug.Log("QA3 ready "+Lobby.Blocker);
+ while(!VersusMode.InMatch){if(!Lobby.MyReady&&Lobby.CanReady)Lobby.SetReady(true);yield return null;}
+ while(CardDrawPiles3D.Instance==null||CardDrawPiles3D.Instance.SideDeck==null||CardDrawPiles3D.Instance.SideDeck.CardsInDeck==10)yield return null;
+ yield return new WaitForSecondsRealtime(4);
+ var p=CardDrawPiles3D.Instance;
+ Debug.Log("QA3 dealt "+p.SideDeck.CardsInDeck+" physical "+p.SidePile.NumCards+" active "+p.SidePile.gameObject.activeInHierarchy);
+ yield return new WaitForSecondsRealtime(2);Application.Quit();yield break;
+ }
+ if(host){
+ Call(typeof(T),"StartRun",FindObjectOfType<MpMenu>(),false);}
+ while(AccessTools.Field(typeof(T),"state").GetValue(null).ToString()!="Map")yield return null;
+ for(int round=1;round<=2;round++){
+ var scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+ Debug.Log("TRAIL map "+scene.handle+" "+Call(typeof(R),"DeckSummary"));
+ AccessTools.Property(typeof(R),"LayerIndex").SetValue(null,R.LayersPerBattle-1);
+ foreach(var n in new[]{"_myPick","_peerPick"})AccessTools.Field(typeof(R),n).SetValue(null,(int?)0);
+ AccessTools.Property(typeof(R),"Phase").SetValue(null,RunPhase.EventResolve);
+ yield return new WaitForSecondsRealtime(6);
+ T.Return(true);
+ Debug.Log("TRAIL enter "+R.Phase);
+ var tm=Singleton<TurnManager>.Instance;
+ while(!tm.PlayerCanInitiateCombat)yield return null;
+ Debug.Log("QA goal "+MatchRules.Live.DamageToWin+" teeth "+T.teeth+" ouro "+SaveManager.SaveFile.OuroborosDeaths);Debug.Log("TRAIL battle "+UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle);
+ yield return new WaitForSecondsRealtime(2);
+ bool win=host==(round==1);
+ yield return Singleton<LifeManager>.Instance.ShowDamageSequence(10*round-4,1,!win,0,null,0,true);
+ var board=Singleton<BoardManager>.Instance;
+ var life=Singleton<LifeManager>.Instance;
+ yield return board.CreateCardInSlot(CardLoader.GetCardByName(win?"Wolf":"Stoat"),board.PlayerSlotsCopy[0],.1f,true);
+ if(win){
+ var im=Singleton<ItemsManager>.Instance;
+ T.bag.Add("BirdLegFan");im.UpdateItems(true);
+ yield return new WaitForSecondsRealtime(1);
+ foreach(var tp in new[]{typeof(PliersItem),typeof(BirdLegFanItem)}){
+ foreach(var slot in FindObjectsOfType<ConsumableItemSlot>()){
+ var obj=AccessTools.Property(typeof(ConsumableItemSlot),"Consumable").GetValue(slot);
+ if(obj==null||obj.GetType()!=tp)continue;
+ Debug.Log("TRAIL use "+tp);AccessTools.Method(slot.GetType(),"OnCursorSelectStart").Invoke(slot,null);
+ yield return new WaitForSecondsRealtime(1);
+ while(im.ActivatingItem)yield return null;
+ yield return new WaitForSecondsRealtime(.6f);
+ }}
+ }
+ Debug.Log("TRAIL bell bag="+string.Join(",",T.bag)+" balance="+life.Balance+" flying="+board.PlayerSlotsCopy[0].Card.HasAbility(Ability.Flying));
+ tm.OnCombatBellRang();
+ while(R.BattleNumber<=round||R.Phase!=RunPhase.EventPick)yield return null;
+ yield return new WaitForSecondsRealtime(4);
+ var active=Singleton<MapNodeManager>.Instance.ActiveNode;
+ Debug.Log("TRAIL returned "+UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle+" "+R.Phase+" "+AccessTools.Field(typeof(T),"state").GetValue(null)+" "+Singleton<GameMap>.Instance.FullyUnrolled+" root="+(active.Data.id==RunState.Run.currentNodeId)+" bag="+string.Join(",",T.bag));
+ }
+ yield return new WaitForSecondsRealtime(2);
+ Application.Quit();}
+ void Update(){if(Time.realtimeSinceStartup>135)Application.Quit();}
+}

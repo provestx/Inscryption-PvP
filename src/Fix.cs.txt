@@ -1,0 +1,119 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Reflection.Emit;
+using System.Linq;
+using DiskCardGame;
+using HarmonyLib;
+using InscryptionMP;
+using Steamworks;
+using UnityEngine;
+[assembly:AssemblyVersion("1.1.0.0")]
+public static class Fix11 {
+    static readonly int[] goals={0,5,10,15,20,30,40,50};
+    static volatile int choice;
+    static int locked;
+    static string Label(int i)=>i==0?"递增 10 / 20 / 30…":"固定 "+goals[i];
+    public static int Goal(int i,int battle)=>i==0?10*Math.Min(5,Math.Max(1,battle)):goals[i];
+    public static void Reset(){choice=0;}
+    public static void Publish(){Net.Send("D11 GOAL "+choice);}
+    public static void Preview(string line){
+        if(line!=null && line.Length==10 && line.StartsWith("D11 GOAL ",StringComparison.Ordinal) && !Net.IsHost && !RunSession.Active){
+            int i=line[9]-'0'; if(i>=0 && i<goals.Length)choice=i;
+        }
+    }
+    public static bool Panel(float x,float y,float width,string title,bool enabled){
+        if(Dual.Action(296,y,565,"获胜伤害  "+Label(choice)+"  ›",enabled)){
+            choice=(choice+1)%goals.Length;Publish();
+        }
+        return Dual.Action(896,y,408,title,enabled);
+    }
+    public static string Guest(string text)=>text+"    ·    获胜伤害  "+Label(choice);
+    // The echoed INIT token pins the choice even if a preview was missed.
+    public static string Encode(string token)=>"T"+choice+token.Substring(2);
+    public static void Begin(string token){
+        int i=token!=null && token.Length==33?token[1]-'0':0;
+        locked=(i>=0 && i<goals.Length)?i:0;
+    }
+    public static Rules Expedition(Rules r){
+        r.DamageToWin=Goal(locked,RunSession.BattleNumber);return r;
+    }
+    public static void Dials(){
+        var d=RuleBook.Find("win");
+        int[] values={3,5,7,10,15,20,30,40,50};
+        d.Choices=Array.ConvertAll(values,v=>v.ToString());
+        d.IndexOf=r=>Array.IndexOf(values,r.DamageToWin);
+        d.WithIndex=(r,i)=>{r.DamageToWin=values[i];return r;};
+    }
+    public static bool Camp(bool original)=>RunSession.Active || original;
+    static IEnumerable<CodeInstruction> CampCode(IEnumerable<CodeInstruction> instructions){
+        foreach(var op in instructions){
+            yield return op;
+            if(op.operand is MethodInfo m && m.Name=="get_IsAscension")
+                yield return new CodeInstruction(OpCodes.Call,AccessTools.Method(typeof(Fix11),"Camp"));
+        }
+    }
+    static bool Online()=>RunSession.Active || VersusMode.VersusContext;
+    static bool Deaths(ref int __result){
+        if(!Online())return true;
+        __result=0;return false;
+    }
+    static bool CanGrow(ref bool __result){
+        if(!Online())return true;
+        __result=false;return false;
+    }
+    public static void Install(){
+        Dials();
+        var h=new Harmony("local.runpvp.fixes11");
+        var nested=typeof(CardStatBoostSequencer).GetNestedTypes(BindingFlags.NonPublic|BindingFlags.Public).Single(t=>t.Name.StartsWith("<StatBoostSequence>"));
+        h.Patch(AccessTools.Method(nested,"MoveNext"),transpiler:new HarmonyMethod(typeof(Fix11),"CampCode"));
+        h.Patch(AccessTools.PropertyGetter(typeof(SaveFile),"OuroborosDeaths"),prefix:new HarmonyMethod(typeof(Fix11),"Deaths"));
+        h.Patch(AccessTools.Method(typeof(Ouroboros),"RespondsToDie"),prefix:new HarmonyMethod(typeof(Fix11),"CanGrow"));
+        Debug.Log("[PvP 1.1] camp and Ouroboros ready");
+    }
+    public static void Opening(CardDrawPiles3D piles){
+        if(!(piles is Part3CardDrawPiles)||!VersusMode.InMatch||MatchRules.Live.Side==SidePile.None)return;
+        var deck=piles.SideDeck;var pile=piles.SidePile;
+        if(deck==null||pile==null){Debug.LogError("[PvP 1.1] missing Part3 pile object");return;}
+        if(deck.CardsInDeck==0){
+            for(int i=0;i<10;i++){
+                var c=CardLoader.GetCardByName("EmptyVessel");
+                if(c==null)break;
+                deck.AddCard(c);
+            }
+        }
+        pile.gameObject.SetActive(true);
+        int missing=deck.CardsInDeck-pile.NumCards;
+        if(missing>0 && !pile.DoingCardOperation)pile.CreateCards(missing);
+        pile.SetEnabled(true);
+        Debug.Log("[PvP 1.1] vessel opening "+deck.CardsInDeck+"/"+pile.NumCards);
+    }
+    public static bool Current(LobbyChatUpdate_t e,CSteamID lobby)=>lobby.m_SteamID!=0 && e.m_ulSteamIDLobby==lobby.m_SteamID;
+    static readonly Queue<byte[]> pending=new Queue<byte[]>();
+    static ulong dest;
+    static int next,beat;
+    public static void Clear(){lock(pending){pending.Clear();dest=0;next=beat=Environment.TickCount;}}
+    static bool Try(CSteamID id,byte[] bytes)=>SteamNetworking.SendP2PPacket(id,bytes,(uint)bytes.Length,EP2PSend.k_EP2PSendReliable,0);
+    public static bool Send(CSteamID id,byte[] bytes,uint n,EP2PSend kind,int channel){
+        lock(pending){
+            if(dest!=id.m_SteamID){Clear();dest=id.m_SteamID;}
+            if(pending.Count==0 && Try(id,bytes))return true;
+            if(pending.Count>=512)return false;
+            if(pending.Count==0)Debug.LogWarning("[PvP 1.1] Steam busy, retrying in order");
+            pending.Enqueue(bytes);return true;
+        }
+    }
+    public static void Pump(CSteamID id){
+        lock(pending){
+            if(dest==0||dest!=id.m_SteamID)return;
+            int now=Environment.TickCount;
+            if(unchecked(now-next)<0)return;
+            next=unchecked(now+250);
+            while(pending.Count>0){
+                if(!Try(id,pending.Peek()))return;
+                pending.Dequeue();
+            }
+            if(unchecked(now-beat)>=0){beat=unchecked(now+10000);Try(id,new byte[]{10});}
+        }
+    }
+}

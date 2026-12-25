@@ -1,0 +1,7 @@
+*.sh text eol=lf
+*.cs text eol=lf
+*.cs.txt text eol=lf
+*.dll binary
+src/base/** -text
+src/deps/core/licenses/* -text
+安装说明.txt -text

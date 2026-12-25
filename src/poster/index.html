@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><style>
+*{box-sizing:border-box}body{margin:0;width:1080px;background:#130c08;color:#302018;font:36px/1.48 "PingFang SC"}header{height:360px;background:url(hero.png) center/cover;padding:51px 0 0 60px;color:#f9e7bd}h1,h2,h3{margin:0;font-family:"Songti SC",serif;font-weight:900}
+header div{font-size:32px;letter-spacing:3px;color:#e6b571}h1{font-size:81px;line-height:1.5}header strong{font: bold 49px Georgia;color:#ffc570}header em{font:36px Georgia;color:#d5bd9a}header span{padding:0 20px;color:#e0a05b}
+main{margin:0 17px;background:linear-gradient(90deg,#dfc193,#f7e7c8 6%,#faeed6 50%,#f6e6c7 94%,#e1c497);padding:0 39px 14px;position:relative}main:after{content:'';position:absolute;inset:9px;border:2px solid #98683e;pointer-events:none}
+h2{background:#392319;color:#ffdfa4;font-size:46px;letter-spacing:3px;margin:0 -39px;padding:15px 42px;border-block:4px double #d0a567;display:flex;align-items:center;gap:22px}
+h2 i{font:italic 38px Georgia;color:#eda85f}h2:after{content:"";height:2px;background:#91613a;flex:1}h2:before{content:"◆";font-size:22px;order:5;color:#d7974f;margin-left:-18px}
+article{padding:25px 0 28px}article+article{border-top:2px solid #bb9b70}
+h3{font-size:43px;letter-spacing:1px;margin-bottom:13px;line-height:1.26}
+.row{display:grid;grid-template-columns:101px auto;gap:17px;align-items:start;margin-top:9px}
+label{font:bold 31px/45px Georgia;text-align:center;background:#e8d6b8;border:2px solid #967d5d;color:#624e37;margin-top:3px;border-radius:4px}
+.new label{background:#8d321c;color:#fff0cf;border-color:#8d321c}
+.old{color:#665341;font-size:34px}b{color:#922e16;font-weight:650}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);margin:19px 0 12px;text-align:center;background:#ead3ab;padding:14px 0 16px;border-block:2px solid #bb9665}
+.metrics div+div{border-left:2px solid #b79868}.metrics div{font-size:32px}.metrics strong{display:block;font: bold 47px/1.35 Georgia;color:#822c15}.metrics span{font-size:35px;color:#65513b;font-weight:400}
+small{display:block;font-size:32px;color:#65492d;line-height:1.5}footer{color:#eadbc1;padding:30px 56px 44px;background:#21140e;font-size:34px;line-height:1.6}footer h3{color:#ffce7f;margin:0 0 13px}footer strong{color:#ffcb83}footer small{color:#d4bfa1;border-top:1px solid #815734;padding-top:16px;margin-top:17px;font-size:30px}
+</style>
+<header><div>邪恶冥刻 · 双人 MOD</div><h1>版本更新说明</h1><em>v1.0</em><span>⟶</span><strong>v1.1</strong></header>
+<main id="content"></main>
+<footer><h3>双方都要更新到 1.1</h3>
+协议从 11 升至 12，无法与 1.0 混联。每端插件由 13 个增至 <strong>14 个</strong>，新增 <strong>Fix11.dll</strong>。<br>
+退出游戏并备份旧插件。按系统选择 Windows 或 macOS 文件夹，把其中的 14 个 DLL 全部复制到游戏的 <strong>BepInEx/plugins</strong> 目录，覆盖同名文件。
+<small>双平台构建与自动检查已通过。Mac 本机双开验证了第三章发牌和连续两场远征。Windows 实机及异地 Steam 联机尚未验证。</small></footer>
+<script>
+const section=(i,s)=>content.innerHTML+='<h2><i>'+i+'</i>'+s+'</h2>';
+function item(name,old,now){
+content.innerHTML+='<article><h3>'+name+'</h3><div class="row old"><label>1.0</label><div>'+old+'</div></div><div class="row new"><label>1.1</label><div>'+now+'</div></div></article>'}
+section('01','远征模式')
+item('获胜伤害','每场固定 5 点，普通模式的房间规则对远征无效。','默认逐场递增，<b>10 → 20 → 30 → 40 → 50 点</b>。<br>最高 50 点，地图事件不计入场次。<br>也可固定为 5、10、15、20、30、40 或 50 点。<br><small>双方连接后，房主点击「开始远征」左侧的「获胜伤害」切换。客机可查看，开局后锁定。</small>')
+content.innerHTML+='<article><h3>牙齿收入与持有上限</h3><div class="metrics">'+['开局牙齿','每场战后奖励','持有上限'].map((s,i)=>'<div>'+s+'<strong><span>'+['4','+3','8'][i]+' → </span>'+['8','+6','24'][i]+'</strong></div>').join('')+'</div><small>左侧为 1.0，右侧为 1.1。只要远征继续，胜负双方都能拿到奖励。</small></article>'
+item('篝火强化','强化次数受单机进度影响。同一场远征中，一人可能只能强化一次，另一人却能继续。','双方每次到篝火都能<b>最多强化两次</b>。首次安全，之后可取回卡牌或再试一次。若幸存者还在，第二次有 <b>50%</b> 的概率失去这张牌。')
+section('02','房间规则与卡牌')
+item('普通模式的获胜伤害','「普通模式规则」可选 3、5、7、10 点。','入口改名为<b>「房间规则」</b>，新增 15、20、30、40、50 点五档。默认仍为 5 点。')
+item('衔尾蛇的初始攻防','会继承单机累计死亡次数，商人可能直接给出 14/14 的衔尾蛇。','联机基础攻防统一为 <b>1/1</b>。联机死亡不再叠加成长，合并和强化仍能提高攻防。')
+item('第三章 · 空容器牌堆','有客机玩家反馈，只看到主牌堆，看不到空容器。','开局检查空容器牌堆，补上缺少的牌和牌面显示。标准侧牌堆共 <b>10 张</b>，起手抽走 1 张后剩 9 张。选择「无」时不补牌。')
+item('第一章 · 说话卡彩蛋','默认关闭，由房主开启。重启或恢复默认后会关闭。','<b>取消开关，彩蛋常开，每场总触发率 5%。</b><br>触发后从白鼬、臭虫、弱狼中等概率选一只，双方结果一致。<small>普通对战占一个起手位。远征不补牌，没抽到对应角色时也可能听不到对白。</small>')
+section('03','Steam 联机')
+item('连接稳定性','其他房间的成员变动可能干扰当前对局。发送失败时只记录错误，消息不会重发。','过滤其他房间的通知和非对手的数据包。<br>每 <b>10 秒</b>发送保活包，发送失败后按序重试。<small>网络真正中断时，远征仍可能结束。暂不支持断线续局。</small>')
+</script></html>

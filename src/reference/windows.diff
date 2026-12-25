@@ -1,0 +1,72 @@
+--- a/InscryptionRunPvP.cs
++++ b/InscryptionRunPvP.cs
+@@ -278 +278 @@
+-				Deck = text.Split(new char[1] { ',' });
++				Deck = text.Split(',');
+@@ -1018 +1018 @@
+-					_requestedDirectory = text.Substring(text2.Length).Trim(new char[1] { '"' });
++					_requestedDirectory = text.Substring(text2.Length).Trim('"');
+@@ -1236 +1236 @@
+-			text = text.Trim().TrimEnd(new char[1] { '.' });
++			text = text.Trim().TrimEnd('.');
+@@ -1665 +1665 @@
+-				__result = array2[^1];
++				__result = array2[array2.Length - 1];
+@@ -1686 +1686 @@
+-			__result = array[^1];
++			__result = array[array.Length - 1];
+@@ -2198 +2198 @@
+-			string text = Convert.ToBase64String(Encoding.UTF8.GetBytes(s)).TrimEnd(new char[1] { '=' }).Replace('+', '-')
++			string text = Convert.ToBase64String(Encoding.UTF8.GetBytes(s)).TrimEnd('=').Replace('+', '-')
+@@ -2248 +2248 @@
+-			string[] array = text3.Split(new char[1] { '\n' });
++			string[] array = text3.Split('\n');
+@@ -2399 +2399 @@
+-			return entry.Substring(num + 1).Split(new char[1] { ',' });
++			return entry.Substring(num + 1).Split(',');
+@@ -8265 +8265 @@
+-			string[] array = msg.Substring("HELLO ".Length).Split(new char[1] { ' ' });
++			string[] array = msg.Substring("HELLO ".Length).Split(' ');
+@@ -8451 +8451 @@
+-			string[] array = token.Split(new char[1] { ':' });
++			string[] array = token.Split(':');
+@@ -8455 +8455 @@
+-				string[] array2 = array[1].Split(new char[1] { '/' });
++				string[] array2 = array[1].Split('/');
+@@ -8465 +8465 @@
+-				result.Sigils = array[2].Split(new char[1] { ',' });
++				result.Sigils = array[2].Split(',');
+@@ -8482 +8482 @@
+-			slots = msg.Substring("BOARD ".Length).Split(new char[1] { '|' });
++			slots = msg.Substring("BOARD ".Length).Split('|');
+@@ -8499 +8499 @@
+-			string[] array = msg.Substring("AIM ".Length).Split(new char[1] { ' ' });
++			string[] array = msg.Substring("AIM ".Length).Split(' ');
+@@ -8504 +8504 @@
+-			string[] array2 = array[1].Split(new char[1] { ',' });
++			string[] array2 = array[1].Split(',');
+@@ -8535 +8535 @@
+-			string[] array = msg.Substring("LATCH ".Length).Split(new char[1] { ' ' });
++			string[] array = msg.Substring("LATCH ".Length).Split(' ');
+@@ -8579 +8579 @@
+-			string[] array = msg.Substring("STATE ".Length).Trim().Split(new char[1] { ' ' });
++			string[] array = msg.Substring("STATE ".Length).Trim().Split(' ');
+@@ -8600 +8600 @@
+-			string[] array = msg.Split(new char[1] { ' ' });
++			string[] array = msg.Split(' ');
+@@ -9090 +9090 @@
+-			string[] array = payload.Split(new char[1] { ';' });
++			string[] array = payload.Split(';');
+@@ -9572 +9572 @@
+-				string[] array = (from s in text2.Split(new char[1] { ',' })
++				string[] array = (from s in text2.Split(',')
+--- a/RunTable.cs
++++ b/RunTable.cs
+@@ -1577 +1577 @@
+-		string[] array = __0.Split(new char[1] { ' ' });
++		string[] array = __0.Split(' ');
+--- a/Trail.cs
++++ b/Trail.cs
+@@ -683 +683 @@
+-		string[] obj = new string[3] { "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC" };
++		string[] obj = new string[4] { "Microsoft YaHei UI", "Microsoft YaHei", "SimSun", "Noto Sans CJK SC" };
