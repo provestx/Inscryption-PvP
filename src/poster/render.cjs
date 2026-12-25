@@ -1,2 +1,16 @@
-const {chromium}=require('playwright-core');
-(async()=>{let b=await chromium.launch({channel:'chrome',headless:true});let p=await b.newPage({viewport:{width:1080,height:900}});await p.goto('file://'+process.cwd()+'/index.html');await p.evaluate(()=>document.fonts.ready);console.log(await p.evaluate(()=>[document.body.scrollWidth,document.body.scrollHeight]));await p.screenshot({path:'../../update-1.1.png',fullPage:true});await b.close()})()
+const { chromium } = require('playwright-core');
+const { readFileSync } = require('node:fs');
+
+(async () => {
+  const chrome = process.env.CHROME_PATH;
+  const browser = await chromium.launch(chrome ? { executablePath: chrome } : { channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1080, height: 900 } });
+    const hero = readFileSync('hero.png').toString('base64');
+    await page.setContent(readFileSync('index.html', 'utf8').replace('url(hero.png)', 'url(data:image/png;base64,' + hero + ')'));
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: '../../update-1.2.png', fullPage: true });
+  } finally {
+    await browser.close();
+  }
+})();

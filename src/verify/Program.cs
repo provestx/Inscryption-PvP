@@ -5,7 +5,7 @@ var opts=new ReaderParameters{AssemblyResolver=r};
 foreach(var path in Directory.GetFiles(args[0],"*.dll")){
  var mod=ModuleDefinition.ReadModule(path,opts);
  var plugins=mod.Types.SelectMany(t=>t.CustomAttributes).Where(a=>a.AttributeType.Name=="BepInPlugin").ToList();
- if(new[]{"CandlelitEntryCard.dll","CardFaceFix.dll","ModCardTheme.dll","RunTable.dll","PvpRuleRework.dll","InscryptionRunPvP.dll"}.Contains(mod.Name)&&plugins.Single().ConstructorArguments[2].Value.ToString()!="1.1")throw new Exception(mod.Name);
+ if(new[]{"CandlelitEntryCard.dll","CardFaceFix.dll","ModCardTheme.dll","RunTable.dll","PvpRuleRework.dll","InscryptionRunPvP.dll"}.Contains(mod.Name)&&plugins.Single().ConstructorArguments[2].Value.ToString()!="1.2")throw new Exception(mod.Name);
  if(mod.Name=="StoatEgg.dll" && mod.Assembly.Name.Version.ToString()!="0.3.5.0")throw new Exception(mod.Name);
  if(mod.Name=="Fix11.dll"||mod.Name=="CandlelitEntryCard.dll"||mod.Name=="NativeInk.dll"||mod.Name=="ModCardTheme.dll"||mod.Name=="CardFaceFix.dll"||mod.Name=="StoatEgg.dll"||mod.Name=="Trail.dll"||mod.Name=="RoomMotion.dll"||mod.Name=="Dual.dll"||mod.Name=="RunTable.dll"||mod.Name=="InscryptionRunPvP.dll"||mod.Name=="PvpRuleRework.dll"){
  foreach(var m in mod.GetMemberReferences().Where(x=>new[]{"Fix11","Trail","StoatEgg","RoomMotion","Dual","InscryptionRunPvP","RunTable","PvpRuleRework","NativeInk","Assembly-CSharp","com.rlabrecque.steamworks.net"}.Contains(x.DeclaringType.Scope.Name))){
@@ -66,9 +66,11 @@ foreach(var n in new[]{"OnSacrifice","OnSelectedForCardMergeHost","OnSelectedFor
 if(!Method("RunTable","RunTable","DrawLobbyRoom").Body.Instructions.Any(i=>i.Operand is MethodReference m&&m.Name=="GuestSeat"))throw new Exception("GuestSeat");
 Console.WriteLine("PASS ritual hook signatures and empty seat check");
 var fix=ModuleDefinition.ReadModule(Path.Combine(args[0],"Fix11.dll"),opts);
-if(fix.Assembly.Name.Version.ToString()!="1.1.0.0")throw new Exception("Fix version");
+if(fix.Assembly.Name.Version.ToString()!="1.2.0.0")throw new Exception("Fix version");
 foreach(var (dll,owner,name,hook) in new[]{
- ("Dual","Dual","Room","Panel"),("Dual","Dual","Room","Guest"),
+ ("Dual","Dual","Room","RulesButton"),("RunTable","RunTable","Routes","PeltSlot"),
+ ("RunTable","RunTable","DrawLobbyRules","RoomDials"),("RunTable","RunTable","DrawLobbyRules","Defaults"),
+ ("RunTable","RunTable","NetworkTick","Publish"),("InscryptionRunPvP","InscryptionMP.MatchRules","Lock","LockBattle"),
  ("RunTable","RunTable","Init","Begin"),("RunTable","RunTable","StartRun","Encode"),
  ("InscryptionRunPvP","InscryptionMP.MatchRules","get_Effective","Expedition"),
  ("InscryptionRunPvP","InscryptionMP.SteamTransport","OnLobbyChatUpdate","Current"),
@@ -80,4 +82,4 @@ foreach(var (dll,owner,name,hook) in new[]{
 }
 var camp=game.GetType("DiskCardGame.CardStatBoostSequencer").NestedTypes.Single(t=>t.Name.StartsWith("<StatBoostSequence>")).Methods.Single(m=>m.Name=="MoveNext");
 if(camp.Body.Instructions.Count(i=>i.Operand is MethodReference m&&m.Name=="get_IsAscension")!=3)throw new Exception("Camp");
-Console.WriteLine("PASS 1.1 Expedition, room UI, Steam, vessel and camp targets");
+Console.WriteLine("PASS 1.2 Expedition, room UI, Steam, vessel and camp targets");

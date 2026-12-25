@@ -135,5 +135,57 @@ foreach(bool active in new[]{false,true}){
  Set("RunSession","Active",active);
  foreach(bool original in new[]{true,false})Check((bool)Call("Camp",original)==(active||original));
 }
-Check((string)asm.GetType("InscryptionMP.Protocol").GetProperty("Hello").GetValue(null)=="HELLO 12 1.1");
-Console.WriteLine("PASS lobby callback filter, camp gate, HELLO 12 1.1");
+Check((string)asm.GetType("InscryptionMP.Protocol").GetProperty("Hello").GetValue(null)=="HELLO 13 1.2");
+Console.WriteLine("PASS lobby callback filter, camp gate, HELLO 13 1.2");
+Set("RunSession","Active",false);
+Set("VersusMode","InMatch",false);
+// In-memory only. Dual normally resolves Unity hooks through the BepInEx runtime.
+using var dualModule=Mono.Cecil.ModuleDefinition.ReadModule(Path.Combine(args[0],"Dual.dll"));
+dualModule.GetType("Dual").Methods.Remove(dualModule.GetType("Dual").Methods.Single(m=>m.Name==".cctor"));
+using var dualBytes=new MemoryStream();
+dualModule.Write(dualBytes);dualBytes.Position=0;
+var mode=AssemblyLoadContext.Default.LoadFromStream(dualBytes).GetType("Dual").GetField("expedition");
+mode.SetValue(null,true);
+var runDials=(Array)Call("RoomDials");
+Check(runDials.Length==4);
+int Index(int n){
+ var item=runDials.GetValue(n);
+ return (int)((Delegate)item.GetType().GetField("IndexOf").GetValue(item)).DynamicInvoke(Activator.CreateInstance(rt));
+}
+Call("Preview","D11 RULES 7 24 5 8");
+Call("Preview","D11 RULES 1 25 2 4");
+Check(!(bool)Call("Cycle","teeth",1));
+Check(Index(0)==4 && Index(1)==5 && Index(2)==24 && Index(3)==7);
+Set("Net","TcpIsHost",true);
+Call("Defaults");
+Check(Index(0)==2 && Index(1)==2 && Index(2)==8 && Index(3)==0);
+foreach(int n in Enumerable.Range(0,25)){
+ Check((bool)Call("Cycle","teeth",1));
+ string token=(string)Call("Encode","T"+Guid.NewGuid().ToString("N"));
+ Check((int)Call("Begin",token)==(9+n)%25);
+}
+Check((bool)Call("Cycle","candles",1) && Index(0)==3);
+Check((bool)Call("Cycle","layers",-1) && Index(1)==1);
+mode.SetValue(null,false);
+Check(((Array)Call("RoomDials")).Length==9);
+Console.WriteLine("PASS guest preview, permission, defaults, host changes and all 25 starting balances");
+var read=fix.GetMethod("Deaths",BindingFlags.Static|BindingFlags.NonPublic);
+var write=fix.GetMethod("SetDeaths",BindingFlags.Static|BindingFlags.NonPublic);
+int DeathCount(){
+ object[] a={13};
+ Check(!(bool)read.Invoke(null,a));
+ return (int)a[0];
+}
+Check((bool)read.Invoke(null,new object[]{13}) && (bool)write.Invoke(null,new object[]{14}));
+Set("RunSession","Active",true);
+Check(DeathCount()==0 && !(bool)write.Invoke(null,new object[]{1}));
+Call("LockBattle");Check(DeathCount()==1);
+Call("Begin",(object)null);Check(DeathCount()==0);
+Set("RunSession","Active",false);Set("VersusMode","InMatch",true);
+Check(!(bool)write.Invoke(null,new object[]{2}) && DeathCount()==2);
+Call("LockBattle");Check(DeathCount()==0);
+Console.WriteLine("PASS isolated death count, expedition carryover, new run and normal battle reset");
+string Node(int battle,int layer,int seed)=>Call("PeltSlot",battle,layer,seed).GetType().Name;
+Check(Node(1,1,1)=="CardStatBoostNodeData" && Node(1,1,-3)=="BuyPeltsNodeData");
+Check(Node(2,1,1)=="BuyPeltsNodeData" && Node(1,4,1)=="BuyPeltsNodeData");
+Console.WriteLine("PASS only first expedition layer reduces pelt purchases");

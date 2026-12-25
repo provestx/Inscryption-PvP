@@ -1,12 +1,12 @@
-# 1.1 开发指南
+# 1.2 开发指南
 
-玩家请下载 [1.1 双平台安装包](https://github.com/provestx/Inscryption-PvP/releases/tag/v1.1)。开发请使用 main 分支。原 v1.1 标签保留发布时的提交，开发材料在发布后补入。
+玩家请下载 [1.2 双平台安装包](https://github.com/provestx/Inscryption-PvP/releases/tag/v1.2)。开发请使用 main 分支。1.2 使用协议 13，沿用 1.1 的构建依赖。
 
 ## 从哪里改
 
 | 文件 | 用途 |
 | --- | --- |
-| [Fix.cs.txt](Fix.cs.txt) | 双平台共用 C# 源码。远征伤害、篝火、衔尾蛇、空容器、Steam 过滤与重试。构建脚本直接编译此文件。 |
+| [Fix.cs.txt](Fix.cs.txt) | 双平台共用 C# 源码。远征规则、毛皮事件、篝火、衔尾蛇、空容器、Steam 过滤与重试。构建脚本直接编译此文件。 |
 | [patch/Program.cs](patch/Program.cs) | Mono.Cecil 补丁程序。修改规则入口、牙齿、彩蛋、协议和版本，并连接 Fix11 的方法。 |
 | [verify](verify/) 和 [test](test/) | 检查程序集引用、补丁位置、规则同步、发牌、彩蛋概率、房间码和联机回调。 |
 | [reference](reference/) | 由 1.1 发布版还原的 13 个插件的参考代码。排查调用关系时使用，修改这里不会影响构建。 |
@@ -24,9 +24,9 @@ cd src
 bash build.sh && python3 package.py
 ```
 
-保留两个完整的 Managed 目录，验证器还会解析间接引用。可先运行 `bash check-deps.sh` 单独检查依赖。构建脚本校验 deps 中的 29 个输入和两个 Managed 目录中的 25 个游戏文件，分别生成两端的引用程序集、Fix11.dll 和修改后的插件，然后运行验证和测试。所有步骤成功后，仓库根目录出现 Inscryption-PvP-1.1-Windows-macOS.zip。包内包含 Windows 和 macOS 各 14 个插件、安装说明、更新长图、许可证和校验清单。
+保留两个完整的 Managed 目录，验证器还会解析间接引用。可先运行 `bash check-deps.sh` 单独检查依赖。构建脚本校验 deps 中的 29 个输入和两个 Managed 目录中的 25 个游戏文件，分别生成两端的引用程序集、Fix11.dll 和修改后的插件，然后运行验证和测试。所有步骤成功后，仓库根目录出现 Inscryption-PvP-1.2-Windows-macOS.zip。包内包含 Windows 和 macOS 各 14 个插件、安装说明、更新长图、许可证和校验清单。
 
-本次已在干净目录重建并按路径逐一比对，32 个文件的内容均与 v1.1 发布包一致。ZIP 时间戳可能改变整个压缩包的哈希，复核时应比较解压后的文件。发布用的安装说明和更新长图取自仓库根目录。
+自动检查在内存中跳过 Dual 的 Unity 静态初始化。游戏内房间操作与双人实机联调尚未验证。发布用的安装说明和更新长图取自仓库根目录。
 
 ## 继续开发
 
