@@ -15,7 +15,7 @@
 
 ## 重建发布包
 
-在 macOS 下使用 Bash、shasum、Python 3 和 .NET SDK 10。验证环境使用 SDK 10.0.100。两个平台的游戏程序集均需自行从对应的 Inscryption 安装目录提供。仓库不含游戏本体。默认在 ~/Library/Application Support/Steam/steamapps/common/Inscryption 下查找两个平台，可用 GAME_DIR 更换根目录。两份游戏分开存放时，在仓库根目录执行以下命令，按实际路径修改前两行。
+在 macOS 下使用 Bash、shasum、Python 3 和 .NET SDK 10。验证环境使用 [SDK 10.0.100](https://dotnet.microsoft.com/download/dotnet/10.0)。[global.json](global.json) 允许使用后续稳定版 10.0 SDK。两个平台的游戏程序集均需自行从对应的 Inscryption 安装目录提供。仓库不含游戏本体。默认在 ~/Library/Application Support/Steam/steamapps/common/Inscryption 下查找两个平台，可用 GAME_DIR 更换根目录。两份游戏分开存放时，在仓库根目录执行以下命令，按实际路径修改前两行。
 
 ```bash
 export MAC_MANAGED="/path/to/Inscryption.app/Contents/Resources/Data/Managed"
@@ -24,7 +24,7 @@ cd src
 bash build.sh && python3 package.py
 ```
 
-保留两个完整的 Managed 目录，验证器还会解析间接引用。脚本校验 deps 中的 29 个输入，分别生成两端的引用程序集、Fix11.dll 和修改后的插件，然后运行验证和测试。所有步骤成功后，仓库根目录出现 Inscryption-PvP-1.1-Windows-macOS.zip。包内包含 Windows 和 macOS 各 14 个插件、安装说明、更新长图、许可证和校验清单。
+保留两个完整的 Managed 目录，验证器还会解析间接引用。可先运行 `bash check-deps.sh` 单独检查依赖。构建脚本校验 deps 中的 29 个输入和两个 Managed 目录中的 25 个游戏文件，分别生成两端的引用程序集、Fix11.dll 和修改后的插件，然后运行验证和测试。所有步骤成功后，仓库根目录出现 Inscryption-PvP-1.1-Windows-macOS.zip。包内包含 Windows 和 macOS 各 14 个插件、安装说明、更新长图、许可证和校验清单。
 
 本次已在干净目录重建并按路径逐一比对，32 个文件的内容均与 v1.1 发布包一致。ZIP 时间戳可能改变整个压缩包的哈希，复核时应比较解压后的文件。发布用的安装说明和更新长图取自仓库根目录。
 

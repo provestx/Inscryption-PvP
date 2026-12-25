@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")"
 g="${GAME_DIR:-$HOME/Library/Application Support/Steam/steamapps/common/Inscryption}"
 c="$PWD/deps/core"
-(cd deps && shasum -a 256 -c SHA256SUMS.txt)
+bash check-deps.sh
 sdk=$(dotnet --list-sdks | grep "^10\." | tail -1 | sed -E 's/^([^ ]+) \[(.*)\]$/\2\/\1/')
 for dir in patch verify test;do cp "$c/Mono.Cecil.dll" "$dir/"; dotnet build "$dir" -v:q;done
 tool=patch/bin/Debug/net10.0/float.dll
